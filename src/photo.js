@@ -3,14 +3,20 @@
 export const MAX_EDGE = 1280;
 export const JPEG_QUALITY = 0.82;
 export const MAX_INPUT_BYTES = 25 * 1024 * 1024;
-export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+export const ACCEPTED_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+];
 
 /** Pure scale calculation, exposed for tests. */
 export function fitDimensions(width, height, maxEdge = MAX_EDGE) {
   const w = Math.round(Number(width));
   const h = Math.round(Number(height));
   if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) {
-    throw new Error('图片尺寸无效');
+    throw new Error("图片尺寸无效");
   }
   const edge = Number.isFinite(maxEdge) && maxEdge > 0 ? maxEdge : MAX_EDGE;
   if (w <= edge && h <= edge) return { width: w, height: h, scaled: false };
@@ -18,18 +24,18 @@ export function fitDimensions(width, height, maxEdge = MAX_EDGE) {
   return {
     width: Math.max(1, Math.round(w * ratio)),
     height: Math.max(1, Math.round(h * ratio)),
-    scaled: true
+    scaled: true,
   };
 }
 
 export function estimateBytes(dataUrl) {
-  const base64 = String(dataUrl).split(',')[1] || '';
-  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
+  const base64 = String(dataUrl).split(",")[1] || "";
+  const padding = base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0;
   return Math.max(0, Math.floor((base64.length * 3) / 4) - padding);
 }
 
 async function loadBitmap(file) {
-  if (typeof createImageBitmap === 'function') {
+  if (typeof createImageBitmap === "function") {
     return createImageBitmap(file);
   }
   return new Promise((resolve, reject) => {
@@ -41,7 +47,7 @@ async function loadBitmap(file) {
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('无法读取图片'));
+      reject(new Error("无法读取图片"));
     };
     image.src = url;
   });
@@ -53,37 +59,42 @@ async function loadBitmap(file) {
  * @param {{maxEdge?: number, quality?: number}} [options]
  */
 export async function compressImage(file, options = {}) {
-  if (!file) throw new Error('请选择照片');
-  const type = String(file.type || '').toLowerCase();
-  if (type && !ACCEPTED_TYPES.includes(type) && !type.startsWith('image/')) {
-    throw new Error('文件不是图片');
+  if (!file) throw new Error("请选择照片");
+  const type = String(file.type || "").toLowerCase();
+  if (type && !ACCEPTED_TYPES.includes(type) && !type.startsWith("image/")) {
+    throw new Error("文件不是图片");
   }
-  if (file.size > MAX_INPUT_BYTES) throw new Error('照片超过 25 MB，请先裁切');
+  if (file.size > MAX_INPUT_BYTES) throw new Error("照片超过 25 MB，请先裁切");
 
   let bitmap;
   try {
     bitmap = await loadBitmap(file);
   } catch (error) {
-    if (type === 'image/heic' || type === 'image/heif') {
-      throw new Error('当前浏览器不能直接解码 HEIC/HEIF，请先在相册中导出为 JPEG');
+    if (type === "image/heic" || type === "image/heif") {
+      throw new Error(
+        "当前浏览器不能直接解码 HEIC/HEIF，请先在相册中导出为 JPEG",
+      );
     }
-    throw new Error(`无法读取图片：${error.message || '格式不受支持'}`);
+    throw new Error(`无法读取图片：${error.message || "格式不受支持"}`);
   }
   const srcW = bitmap.width || bitmap.naturalWidth;
   const srcH = bitmap.height || bitmap.naturalHeight;
   const dims = fitDimensions(srcW, srcH, options.maxEdge || MAX_EDGE);
-  const quality = Math.min(0.95, Math.max(0.4, options.quality || JPEG_QUALITY));
+  const quality = Math.min(
+    0.95,
+    Math.max(0.4, options.quality || JPEG_QUALITY),
+  );
 
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = dims.width;
   canvas.height = dims.height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('浏览器无法创建画布');
-  ctx.imageSmoothingQuality = 'high';
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("浏览器无法创建画布");
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(bitmap, 0, 0, dims.width, dims.height);
-  if (typeof bitmap.close === 'function') bitmap.close();
+  if (typeof bitmap.close === "function") bitmap.close();
 
-  const dataUrl = canvas.toDataURL('image/jpeg', quality);
+  const dataUrl = canvas.toDataURL("image/jpeg", quality);
   const bytes = estimateBytes(dataUrl);
   return {
     dataUrl,
@@ -91,7 +102,7 @@ export async function compressImage(file, options = {}) {
     height: dims.height,
     bytes,
     originalBytes: file.size,
-    scaled: dims.scaled
+    scaled: dims.scaled,
   };
 }
 

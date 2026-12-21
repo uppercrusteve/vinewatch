@@ -1,5 +1,5 @@
 /** Demo dataset (合成演示, not observed). 12 records over a fictional high-elevation site. */
-import { createPlot, listPlots, createRecord, listRecords } from './db.js';
+import { createPlot, listPlots, createRecord, listRecords } from "./db.js";
 
 function svgPhoto({ sky, hill, sun, label }) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
@@ -22,9 +22,24 @@ function svgPhoto({ sky, hill, sun, label }) {
 }
 
 const PHOTOS = {
-  flower: svgPhoto({ sky: ['#bfd6e8', '#e8ecd9'], hill: ['#7f9364', '#5f7346'], sun: '#f2d38a', label: '演示 · 盛花期' }),
-  fruit: svgPhoto({ sky: ['#9fc4dd', '#dfe7cf'], hill: ['#6d8a50', '#4f6838'], sun: '#f0c96f', label: '演示 · 封穗期' }),
-  harvest: svgPhoto({ sky: ['#d8c7a8', '#efe4cd'], hill: ['#8b7a46', '#6b5a30'], sun: '#e3a34c', label: '演示 · 采收成熟' })
+  flower: svgPhoto({
+    sky: ["#bfd6e8", "#e8ecd9"],
+    hill: ["#7f9364", "#5f7346"],
+    sun: "#f2d38a",
+    label: "演示 · 盛花期",
+  }),
+  fruit: svgPhoto({
+    sky: ["#9fc4dd", "#dfe7cf"],
+    hill: ["#6d8a50", "#4f6838"],
+    sun: "#f0c96f",
+    label: "演示 · 封穗期",
+  }),
+  harvest: svgPhoto({
+    sky: ["#d8c7a8", "#efe4cd"],
+    hill: ["#8b7a46", "#6b5a30"],
+    sun: "#e3a34c",
+    label: "演示 · 采收成熟",
+  }),
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -43,42 +58,71 @@ export async function loadDemo() {
   const plots = [];
   plots.push(
     await createPlot({
-      name: '东坡梯田 A3',
-      variety: '霞多丽',
+      name: "东坡梯田 A3",
+      variety: "霞多丽",
       elevation_m: 2210,
-      row_note: '行向东南，滴灌 2 区'
-    })
+      row_note: "行向东南，滴灌 2 区",
+    }),
   );
   plots.push(
     await createPlot({
-      name: '西坡台地 B1',
-      variety: '赤霞珠',
+      name: "西坡台地 B1",
+      variety: "赤霞珠",
       elevation_m: 2360,
-      row_note: '坡度 18°，风大'
-    })
+      row_note: "坡度 18°，风大",
+    }),
   );
   plots.push(
     await createPlot({
-      name: '河谷试验 C2',
-      variety: '品丽珠',
+      name: "河谷试验 C2",
+      variety: "品丽珠",
       elevation_m: 2050,
-      row_note: '对照区，不上棚'
-    })
+      row_note: "对照区，不上棚",
+    }),
   );
 
   const entries = [
-    { p: 0, code: '60', d: 152, note: '演示：首花开放，约 5% 花帽脱落。' },
-    { p: 1, code: '65', d: 145, note: '演示：盛花期，天气晴，蜜蜂活动频繁。', photo: PHOTOS.flower },
-    { p: 0, code: '69', d: 136, note: '演示：开花结束，记录残留花帽。' },
-    { p: 2, code: '71', d: 123, note: '演示：幼果形成，坐果不均，标记弱穗。' },
-    { p: 1, code: '75', d: 109, note: '演示：果粒一半豌豆大，开始第一次疏果。' },
-    { p: 0, code: '79', d: 97, note: '演示：封穗完成；同日下行喷施波尔多液。', photo: PHOTOS.fruit },
-    { p: 2, code: '81', d: 74, note: '演示：少数果穗开始转色，糖度待测。' },
-    { p: 1, code: '85', d: 60, note: '演示：果粒整体软化，鸟害加重。' },
-    { p: 0, code: '89', d: 42, note: '演示：达到目标糖度，安排采收。', photo: PHOTOS.harvest },
-    { p: 2, code: '89', d: 35, note: '演示：对照区采收；无 GPS 读数（山谷遮挡）。', noGps: true },
-    { p: 1, code: '91', d: 30, note: '演示：采后灌溉，树势正常。' },
-    { p: 0, code: '97', d: 19, note: '演示：落叶约 60%，进入休眠准备。' }
+    { p: 0, code: "60", d: 152, note: "演示：首花开放，约 5% 花帽脱落。" },
+    {
+      p: 1,
+      code: "65",
+      d: 145,
+      note: "演示：盛花期，天气晴，蜜蜂活动频繁。",
+      photo: PHOTOS.flower,
+    },
+    { p: 0, code: "69", d: 136, note: "演示：开花结束，记录残留花帽。" },
+    { p: 2, code: "71", d: 123, note: "演示：幼果形成，坐果不均，标记弱穗。" },
+    {
+      p: 1,
+      code: "75",
+      d: 109,
+      note: "演示：果粒一半豌豆大，开始第一次疏果。",
+    },
+    {
+      p: 0,
+      code: "79",
+      d: 97,
+      note: "演示：封穗完成；同日下行喷施波尔多液。",
+      photo: PHOTOS.fruit,
+    },
+    { p: 2, code: "81", d: 74, note: "演示：少数果穗开始转色，糖度待测。" },
+    { p: 1, code: "85", d: 60, note: "演示：果粒整体软化，鸟害加重。" },
+    {
+      p: 0,
+      code: "89",
+      d: 42,
+      note: "演示：达到目标糖度，安排采收。",
+      photo: PHOTOS.harvest,
+    },
+    {
+      p: 2,
+      code: "89",
+      d: 35,
+      note: "演示：对照区采收；无 GPS 读数（山谷遮挡）。",
+      noGps: true,
+    },
+    { p: 1, code: "91", d: 30, note: "演示：采后灌溉，树势正常。" },
+    { p: 0, code: "97", d: 19, note: "演示：落叶约 60%，进入休眠准备。" },
   ];
 
   for (const [index, entry] of entries.entries()) {
@@ -93,7 +137,7 @@ export async function loadDemo() {
       accuracy_m: entry.noGps ? null : 4 + (index % 6),
       photo: entry.photo || null,
       note: entry.note,
-      demo: true
+      demo: true,
     });
   }
   return { loaded: true, plots: plots.length, records: entries.length };

@@ -1,11 +1,11 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    environment: 'jsdom',
-    setupFiles: ['./tests/setup.js'],
-    include: ['tests/**/*.test.js'],
+    environment: "jsdom",
+    setupFiles: ["./tests/setup.js"],
+    include: ["tests/**/*.test.js"],
     restoreMocks: true,
-    clearMocks: true
-  }
+    clearMocks: true,
+  },
 });

@@ -1,36 +1,40 @@
 /* VineWatch service worker: precache the shell, serve cache-first, never touch cross-origin. */
-const VERSION = 'vinewatch-v1';
+const VERSION = "vinewatch-v1";
 const PRECACHE = [
-  './',
-  './index.html',
-  './styles.css',
-  './manifest.webmanifest',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./manifest.webmanifest",
+  "./icons/icon.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
   // The bundle is what index.html loads in the build; dev pages load src/*.js
   // and fall back to the runtime cache-first rule below.
-  './assets/app.js'
+  "./assets/app.js",
 ];
 
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(VERSION);
       // A single failed request (e.g. dev has no bundle yet) must not abort install.
-      await Promise.allSettled(PRECACHE.map((url) => cache.add(new Request(url, { cache: 'reload' }))));
+      await Promise.allSettled(
+        PRECACHE.map((url) => cache.add(new Request(url, { cache: "reload" }))),
+      );
       await self.skipWaiting();
-    })()
+    })(),
   );
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((key) => key !== VERSION).map((key) => caches.delete(key)));
+      await Promise.all(
+        keys.filter((key) => key !== VERSION).map((key) => caches.delete(key)),
+      );
       await self.clients.claim();
-    })()
+    })(),
   );
 });
 
@@ -41,7 +45,11 @@ async function networkFirst(request) {
     if (response.ok) cache.put(request, response.clone());
     return response;
   } catch {
-    return (await cache.match(request)) || (await cache.match('./index.html')) || Response.error();
+    return (
+      (await cache.match(request)) ||
+      (await cache.match("./index.html")) ||
+      Response.error()
+    );
   }
 }
 
@@ -54,19 +62,19 @@ async function cacheFirst(request) {
     if (response.ok) cache.put(request, response.clone());
     return response;
   } catch {
-    if (request.destination === 'image') {
-      return (await cache.match('./icons/icon.svg')) || Response.error();
+    if (request.destination === "image") {
+      return (await cache.match("./icons/icon.svg")) || Response.error();
     }
     return Response.error();
   }
 }
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
+  if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (request.mode === 'navigate') {
+  if (request.mode === "navigate") {
     event.respondWith(networkFirst(request));
     return;
   }
