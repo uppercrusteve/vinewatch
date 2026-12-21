@@ -55,12 +55,14 @@ const stamp = createHash("sha256")
   .update(swSource)
   .digest("hex")
   .slice(0, 12);
-const swBuilt = swSource.replace(
-  "const VERSION = 'vinewatch-v1';",
-  `const VERSION = 'vinewatch-${stamp}';`,
-);
-if (swBuilt === swSource)
+// Keep the stamp independent of quote style: Prettier may normalize sw.js to
+// double quotes, and a literal single-quoted search silently stops matching.
+const versionPlaceholder = /const VERSION = ['"]vinewatch-v1['"];/;
+if (!versionPlaceholder.test(swSource))
   throw new Error("sw.js VERSION placeholder not found");
+const swBuilt = swSource.replace(versionPlaceholder, `const VERSION = "vinewatch-${stamp}";`);
+if (swBuilt === swSource)
+  throw new Error("sw.js VERSION placeholder was not replaced");
 await writeFile(join(dist, "sw.js"), swBuilt);
 
 const files = [
