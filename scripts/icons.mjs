@@ -16,12 +16,10 @@ for (const size of [192, 512]) {
   await page.setContent(
     `<style>html,body{margin:0;background:transparent}img{display:block;width:${size}px;height:${size}px}</style><img src="${dataUrl}" alt="">`,
   );
-  await page
-    .locator("img")
-    .screenshot({
-      path: join(root, "icons", `icon-${size}.png`),
-      omitBackground: true,
-    });
+  await page.locator("img").screenshot({
+    path: join(root, "icons", `icon-${size}.png`),
+    omitBackground: true,
+  });
   console.log(`icons/icon-${size}.png`);
 }
 

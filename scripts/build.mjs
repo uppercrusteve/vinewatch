@@ -60,7 +60,10 @@ const stamp = createHash("sha256")
 const versionPlaceholder = /const VERSION = ['"]vinewatch-v1['"];/;
 if (!versionPlaceholder.test(swSource))
   throw new Error("sw.js VERSION placeholder not found");
-const swBuilt = swSource.replace(versionPlaceholder, `const VERSION = "vinewatch-${stamp}";`);
+const swBuilt = swSource.replace(
+  versionPlaceholder,
+  `const VERSION = "vinewatch-${stamp}";`,
+);
 if (swBuilt === swSource)
   throw new Error("sw.js VERSION placeholder was not replaced");
 await writeFile(join(dist, "sw.js"), swBuilt);
